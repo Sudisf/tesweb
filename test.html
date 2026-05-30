@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Premium Full-Screen Video Call - GIF Background</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body, html {
+            background-color: #050508;
+            color: #f1f5f9;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            position: fixed;
+        }
+
+        .app-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            
+            /* =========================================================================
+               TEMPAT MENGGANTI BACKGROUND GIF UTAMA
+               ========================================================================= */
+            /* Kode di bawah menggunakan GIF neon abstract estetik via internet. 
+               Kamu bisa menggantinya dengan URL GIF lain atau file lokal (misal: bg.gif) */
+            background: linear-gradient(rgba(5, 5, 8, 0.45), rgba(5, 5, 8, 0.75)), 
+                        url('https://a.top4top.io/p_3802hc9jc0.gif') no-repeat center center;
+            background-size: cover;
+            overflow: hidden;
+        }
+
+        /* Panel Utama di Tengah */
+        .top-panel {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 30;
+            background: rgba(10, 10, 18, 0.55);
+            backdrop-filter: blur(25px); /* Efek kaca ngeblur menembus animasi GIF di belakangnya */
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 26px;
+            border-radius: 28px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            align-items: center;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.75);
+            transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .status-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background-color: #38bdf8;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #38bdf8;
+            animation: pulse 2s infinite;
+        }
+
+        .status {
+            font-size: 14px;
+            font-weight: 500;
+            color: #e2e8f0;
+            text-align: center;
+        }
+
+        .row {
+            display: flex;
+            gap: 8px;
+            width: 100%;
+        }
+
+        input {
+            flex: 1;
+            padding: 12px 16px;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: rgba(0, 0, 0, 0.4);
+            color: white;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #38bdf8;
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.25);
+        }
+
+        button {
+            padding: 12px 22px;
+            border: none;
+            border-radius: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+            color: #040815;
+            font-size: 14px;
+        }
+
+        button:hover {
+            box-shadow: 0 4px 20px rgba(14, 165, 233, 0.5);
+            transform: translateY(-1px);
+        }
+
+        /* Workspace Monitor Area */
+        .call-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 10;
+            background: transparent; 
+        }
+
+        .remote-video-box {
+            width: 100%;
+            height: 100%;
+        }
+
+        #remoteVideo {
+            width: 100%;
+            height: 100%;
+            object-fit: cover; 
+            background-color: transparent;
+        }
+
+        /* Floating PiP Selfie View */
+        .local-video-box {
+            position: absolute;
+            top: 40px; 
+            right: 18px;
+            width: 28vw;
+            max-width: 120px;
+            min-width: 90px;
+            aspect-ratio: 3 / 4;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            z-index: 20;
+            background: #111118;
+        }
+
+        #localVideo {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform: scaleX(-1);
+        }
+
+        /* Bottom Floating Bar Controls */
+        .bottom-controls {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 30;
+            display: flex;
+            justify-content: center;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ef4444, #b91c1c);
+            color: white;
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 20px rgba(239, 68, 68, 0.4);
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .btn-danger:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 25px rgba(239, 68, 68, 0.6);
+        }
+
+        .btn-danger svg {
+            width: 26px;
+            height: 26px;
+            fill: white;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.5); }
+            70% { box-shadow: 0 0 0 10px rgba(56, 189, 248, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); }
+        }
+    </style>
+    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <div class="top-panel" id="mainPanel">
+            <div class="status-container">
+                <div class="status-dot" id="dotNode"></div>
+                <div class="status" id="statusMessage">Sistem Siap. Silahkan nyalakan kamera gawai.</div>
+            </div>
+            
+            <div class="row" id="initRow">
+                <button id="startMediaBtn" style="width: 100%;">Nyalakan Kamera & Mik</button>
+            </div>
+
+            <div class="row" id="roomControls" style="display: none;">
+                <input type="text" id="roomInput" placeholder="Nama Kamar Bebas...">
+                <button id="connectBtn">Masuk Room</button>
+            </div>
+        </div>
+
+        <div class="call-screen">
+            <div class="remote-video-box">
+                <video id="remoteVideo" autoplay playsinline></video>
+            </div>
+
+            <div class="local-video-box" id="localVideoBox" style="display: none;">
+                <video id="localVideo" autoplay playsinline muted></video>
+            </div>
+        </div>
+
+        <div class="bottom-controls" id="bottomPanel" style="display: none;">
+            <button id="hangupBtn" class="btn-danger" title="Akhiri Panggilan">
+                <svg viewBox="0 0 24 24">
+                    <path d="M21 16.5C21 16.88 20.79 17.21 20.47 17.38L16.96 19.14C16.57 19.34 16.1 19.24 15.82 18.91L13.68 16.32C11.39 15.11 9.5 13.22 8.29 10.93L10.88 8.79C11.21 8.5 11.31 8.04 11.12 7.65L9.35 4.13C9.19 3.82 8.86 3.61 8.48 3.61H4.5C3.95 3.61 3.5 4.06 3.5 4.61C3.5 13.66 10.84 21 19.89 21C20.44 21 20.89 20.55 20.89 20V16.5H21Z" transform="rotate(135 12 12)"/>
+                </svg>
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        let localStream = null;
+        let peer = null;
+        let currentCall = null;
+
+        const startMediaBtn = document.getElementById('startMediaBtn');
+        const roomControls = document.getElementById('roomControls');
+        const roomInput = document.getElementById('roomInput');
+        const connectBtn = document.getElementById('connectBtn');
+        const hangupBtn = document.getElementById('hangupBtn');
+        const bottomPanel = document.getElementById('bottomPanel');
+        const mainPanel = document.getElementById('mainPanel');
+        const statusMessage = document.getElementById('statusMessage');
+        const dotNode = document.getElementById('dotNode');
+        const localVideo = document.getElementById('localVideo');
+        const remoteVideo = document.getElementById('remoteVideo');
+        const localVideoBox = document.getElementById('localVideoBox');
+        const initRow = document.getElementById('initRow');
+
+        function updateStatus(text, color = '#38bdf8') {
+            statusMessage.innerText = text;
+            dotNode.style.backgroundColor = color;
+            dotNode.style.boxShadow = `0 0 10px ${color}`;
+        }
+
+        startMediaBtn.addEventListener('click', async () => {
+            try {
+                localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+                localVideo.srcObject = localStream;
+                localVideoBox.style.display = 'block';
+                bottomPanel.style.display = 'flex';
+                
+                updateStatus("Kamera Aktif. Silahkan masuk kamar.", "#22c55e");
+                initRow.style.display = 'none';
+                roomControls.style.display = 'flex';
+            } catch (err) {
+                console.error(err);
+                updateStatus("Akses Kamera Ditolak.", "#ef4444");
+            }
+        });
+
+        connectBtn.addEventListener('click', () => {
+            const roomId = roomInput.value.trim().toLowerCase();
+            if (!roomId) return alert("Masukan ID Kamar!");
+
+            updateStatus(`Menghubungkan ke: "${roomId}"...`, "#eab308");
+            connectBtn.disabled = true;
+            roomInput.disabled = true;
+
+            peer = new Peer(roomId);
+
+            peer.on('open', (id) => {
+                updateStatus(`Kamar "${id}" Aktif. Menunggu partner...`, "#38bdf8");
+                
+                const call = peer.call(roomId, localStream);
+                if (call) handleCall(call);
+            });
+
+            peer.on('call', (call) => {
+                call.answer(localStream);
+                handleCall(call);
+            });
+
+            peer.on('error', (err) => {
+                if (err.type === 'unavailable-id') {
+                    peer.destroy();
+                    peer = new Peer(); 
+                    peer.on('open', () => {
+                        const call = peer.call(roomId, localStream);
+                        handleCall(call);
+                    });
+                } else {
+                    console.error(err);
+                    updateStatus("Kesalahan Jaringan.", "#ef4444");
+                    resetUI();
+                }
+            });
+        });
+
+        function handleCall(call) {
+            currentCall = call;
+            
+            call.on('stream', (remoteStream) => {
+                remoteVideo.srcObject = remoteStream;
+                updateStatus("Tersambung.", "#22c55e");
+                mainPanel.style.transform = 'translate(-50%, -50%) scale(0)';
+                mainPanel.style.opacity = '0';
+                document.getElementById('remoteVideo').style.backgroundColor = '#050508';
+            });
+
+            call.on('close', () => {
+                updateStatus("Partner terputus.", "#ef4444");
+                resetUI();
+            });
+        }
+
+        hangupBtn.addEventListener('click', () => {
+            if (currentCall) currentCall.close();
+            if (peer) peer.destroy();
+            updateStatus("Panggilan ditutup.", "#94a3b8");
+            resetUI();
+        });
+
+        function resetUI() {
+            remoteVideo.srcObject = null;
+            connectBtn.disabled = false;
+            roomInput.disabled = false;
+            mainPanel.style.transform = 'translate(-50%, -50%) scale(1)';
+            mainPanel.style.opacity = '1';
+            roomControls.style.display = 'flex';
+        }
+    </script>
+</body>
+</html>
